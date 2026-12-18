@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aerodrome planner</title>
-<meta name="claude:search" content="A calculator for aerodrome physical requirements under ICAO Annex 14. Choose an aircraft or enter its reference field length, wingspan and gear span, pick the runway type, and get the reference code, corrected runway length, runway width, shoulders, strip, RESA, holding positions, taxiway separation and approach surfaces. It draws a scaled plan of the runway, compares all approach types and checks an existing runway for compliance. Also called an airport design or Annex 14 requirements tool.">
+<meta name="claude:search" content="A calculator for aerodrome physical requirements under ICAO Annex 14. Enter the aerodrome reference code and runway type, pick the aircraft that mostly operates, and get the reference code, corrected runway length, runway width, shoulders, strip, RESA, holding positions, taxiway separation and approach surfaces. It draws a scaled plan of the runway, compares all approach types and checks an existing runway for compliance. Also called an airport design or Annex 14 requirements tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -54,24 +54,36 @@ input:focus,select:focus,button:focus{outline:3px solid var(--red);outline-offse
 <header class="band">
  <div class="wrap">
   <h1>Aerodrome planner</h1>
-  <p>ICAO Annex 14, Volume I requirements from the aircraft and runway type</p>
+  <p>ICAO Annex 14, Volume I requirements from the aerodrome reference code and runway type</p>
   <div class="top">
    <form id="f" autocomplete="off">
     <fieldset>
-     <legend>Critical aircraft</legend>
-     <label for="ac">Aircraft</label>
-     <select id="ac"></select>
+     <legend>Aerodrome reference code</legend>
      <div class="two">
-      <div><label for="arfl">Ref. field length (m)</label><input id="arfl" type="number" inputmode="decimal" min="0" step="1"></div>
-      <div><label for="span">Wingspan (m)</label><input id="span" type="number" inputmode="decimal" min="0" step="0.01"></div>
-      <div><label for="omgws">Outer main gear span (m)</label><input id="omgws" type="number" inputmode="decimal" min="0" step="0.01"></div>
-      <div><label for="eng">Engines</label><select id="eng"><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></div>
+      <div><label for="cn">Code number</label><select id="cn"><option value="1">1 (ARFL under 800 m)</option><option value="2">2 (800 – 1 199 m)</option><option value="3">3 (1 200 – 1 799 m)</option><option value="4" selected>4 (1 800 m and over)</option></select></div>
+      <div><label for="cl">Code letter</label><select id="cl"><option>A</option><option>B</option><option>C</option><option>D</option><option selected>E</option><option>F</option></select></div>
      </div>
-     <p class="note" id="acnote"></p>
     </fieldset>
     <fieldset>
      <legend>Runway type</legend>
      <div class="seg" id="types"></div>
+    </fieldset>
+    <fieldset>
+     <legend>Aircraft that mostly operates</legend>
+     <label for="ac">Aircraft</label>
+     <select id="ac"></select>
+     <div class="two">
+      <div><label for="arfl">Ref. field length (m)</label><input id="arfl" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div><label for="eng">Engines</label><select id="eng"><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></div>
+     </div>
+     <p class="note" id="acnote"></p>
+     <details><summary class="note" style="cursor:pointer">More aircraft detail</summary>
+      <div class="two">
+       <div><label for="span">Wingspan (m)</label><input id="span" type="number" inputmode="decimal" min="0" step="0.01"></div>
+       <div><label for="omgws">Outer main gear span (m)</label><input id="omgws" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      </div>
+      <p class="note">Gear span sets the runway width. Left empty, a typical value for the code letter is used.</p>
+     </details>
     </fieldset>
     <fieldset>
      <legend>Site conditions (for runway length)</legend>
@@ -80,6 +92,7 @@ input:focus,select:focus,button:focus{outline:3px solid var(--red);outline-offse
       <div><label for="tref">Reference temp (°C)</label><input id="tref" type="number" inputmode="decimal" step="0.1" value="32"></div>
       <div><label for="slope">Effective slope (%)</label><input id="slope" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
      </div>
+     <p class="note">Elevation and temperature shown are examples; use your aerodrome's published values.</p>
     </fieldset>
    </form>
    <div>
@@ -191,7 +204,7 @@ footer li{margin-bottom:6px}
 const $=i=>document.getElementById(i);
 const TYPES=[["NI","Non-instrument"],["NPA","Non-precision"],["P1","Precision CAT I"],["P23","Precision CAT II/III"]];
 const AC=[
- ["Custom","",0,0,0,2],
+ ["None selected","",0,0,0,2],
  ["Cessna 172",500,11.0,2.7,1],
  ["Beechcraft King Air 350",1000,17.65,5.6,2],
  ["ATR 72-600",1333,27.05,4.1,2],
@@ -227,6 +240,7 @@ const num=i=>{const v=parseFloat($(i).value);return isNaN(v)?null:v};
 $("ac").innerHTML=AC.map((a,i)=>`<option value="${i}">${esc(a[0])}</option>`).join("");
 $("types").innerHTML=TYPES.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="false">${n}</button>`).join("");
 
+const TYP_G={A:4,B:5.5,C:8,D:12,E:12.5,F:14.3};
 function codeNo(l){return l<800?1:l<1200?2:l<1800?3:4}
 function codeLet(w){return w<15?"A":w<24?"B":w<36?"C":w<52?"D":w<65?"E":w<80?"F":"F+"}
 
@@ -237,9 +251,9 @@ function width(n,g){
 }
 
 function calc(a,type){
- const n=codeNo(a.arfl),L=codeLet(a.span),inst=type!=="NI",prec=type==="P1"||type==="P23";
+ const n=a.n,L=a.L,inst=type!=="NI",prec=type==="P1"||type==="P23";
  const r={n,L,code:n+L,inst,prec,rows:[],warn:[]};
- if(L==="F+")r.warn.push("Wingspan of 80 m or more is beyond Table 1-1. See Doc 9157 Parts 1 and 2.");
+ 
  if(type==="P23"&&n<3)r.warn.push("Precision approach CAT II/III is not tabulated for code number 1 or 2.");
  let w=width(n,a.omgws);
  if(w==null)r.warn.push("This code number and gear span combination has no width in 3.1.10. Check Doc 9157 Part 1.");
@@ -273,7 +287,7 @@ function calc(a,type){
  r.rows.push(["RESA width",w?`≥ ${w*2} m (twice runway width)`:"Twice runway width","S","3.5.5",""]);
  const hp={NI:[30,40,75,75],NPA:[40,40,75,75],P1:[60,60,90,90],P23:[null,null,90,90]}[type][n-1];r.hp=hp;
  r.rows.push(["Runway-holding position",hp?`${hp} m from centre line`:"Not applicable","S","3.12.6, Table 3-2",prec&&n>=3?"May need more for ILS critical areas; 100 m may be needed for code 4 where the inner approach is wider than 120 m":prec?"May need more for ILS critical areas":""]);
- const ts=T31[inst?"i":"n"][L==="F+"?"F":L]?.[n-1];r.ts=ts;
+ const ts=T31[inst?"i":"n"][L]?.[n-1];r.ts=ts;
  r.rows.push(["Runway to parallel taxiway",ts?`${ts} m centre line to centre line`:"Not tabulated","R","3.9.8, Table 3-1",""]);
  return r;
 }
@@ -295,7 +309,7 @@ function olsKey(type,n){
  return n<=2?(type==="P23"?null:"P12"):"P34";
 }
 
-function read(){return{arfl:num("arfl")||0,span:num("span")||0,omgws:num("omgws")||0,eng:+$("eng").value,elev:num("elev")||0,tref:num("tref"),slope:num("slope")||0}}
+function read(){const L=$("cl").value;return{n:+$("cn").value,L,arfl:num("arfl")||0,span:num("span")||0,omgws:num("omgws")??TYP_G[L],gTyp:num("omgws")==null,eng:+$("eng").value,elev:num("elev")||0,tref:num("tref"),slope:num("slope")||0}}
 
 function drawPlan(r,len){
  const svg=$("plan"),W=svg.clientWidth||600,H=svg.clientHeight||300;
@@ -319,7 +333,7 @@ function drawPlan(r,len){
  g+=`<line x1="${rx0+10}" y1="${cy}" x2="${rx1-10}" y2="${cy}" stroke="#fff" stroke-width="1.5" stroke-dasharray="10 8"/>`;
  const bx=rx0+rl/2;
  g+=`<path d="M${bx-6} ${y(half)-2} l6 ${hh(half)/2-6} l-6 12 l6 ${hh(half)/2-6}" stroke="var(--bg)" stroke-width="5" fill="none"/>`;
- g+=`<text x="${bx}" y="${cy-Math.max(hh(w/2)/2,4)-8}" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">Runway ${fmt(len)} m × ${w} m</text>`;
+ g+=`<text x="${bx}" y="${cy-Math.max(hh(w/2)/2,4)-8}" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">Runway ${len?fmt(len)+" m × ":""}${w} m wide</text>`;
  g+=`<text x="${rx0-ez+resa*s/2}" y="${y(rw)-6}" text-anchor="middle" font-size="12" fill="${ink}">RESA ${resa} m</text>`;
  g+=`<text x="${rx1+sl*s+resa*s/2}" y="${y(rw)-6}" text-anchor="middle" font-size="12" fill="${ink}">RESA ${resa} m</text>`;
  const lx=rx0+20;
@@ -334,18 +348,21 @@ function render(){
  const a=read();
  document.querySelectorAll("#types button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===st.type));
  const warn=[];
- if(!a.arfl||!a.span){$("warn").textContent="Enter the reference field length and wingspan, or pick an aircraft.";return}
- const r=calc(a,st.type),Lc=lengthCalc(a);
+ const r=calc(a,st.type),hasL=a.arfl>0,Lc=hasL?lengthCalc(a):null;
  warn.push(...r.warn);
- if(Lc.et>35)warn.push(`Elevation and temperature together add ${Math.round(Lc.et)}%. Above 35%, Doc 9157 asks for a specific performance study.`);
+ if(hasL){const an=codeNo(a.arfl);if(an>a.n)warn.push(`This aircraft's reference field length gives code number ${an}, higher than the aerodrome's ${a.n}.`)}
+ if(a.span){const al=codeLet(a.span);if(al==="F+"||al>a.L)warn.push(`This aircraft's wingspan gives code letter ${al==="F+"?"beyond F":al}, higher than the aerodrome's ${a.L}. An aerodrome compatibility study (PANS-Aerodromes, Doc 9981) is needed.`)}
+ if(a.gTyp)warn.push(`Runway width uses a typical gear span for code letter ${a.L} (${TYP_G[a.L]} m). Enter the aircraft's own value under More aircraft detail for an exact width.`);
+ if(hasL&&Lc.et>35)warn.push(`Elevation and temperature together add ${Math.round(Lc.et)}%. Above 35%, Doc 9157 asks for a specific performance study.`);
  $("kCode").textContent=r.code;
- $("kLen").textContent=fmt(Lc.L3);
+ $("kLen").textContent=hasL?fmt(Lc.L3):"–";
  $("kStrip").textContent=r.sw*2;
  $("kResa").textContent=r.resaRec;
  $("warn").textContent=warn.join(" ");
  $("reqBody").innerHTML=r.rows.map(x=>`<tr><td>${x[0]}</td><td class="v">${x[1]}</td><td><span class="b ${x[2]}">${x[2]==="S"?"Standard":"Recommendation"}</span></td><td class="ref">${x[3]}</td><td>${x[4]}</td></tr>`).join("");
- const mx=Lc.L3,stp=[["Reference field length",Lc.L0,""],["After elevation",Lc.L1,`+7% per 300 m × ${fmt(a.elev)} m`],["After temperature",Lc.L2,`Standard ${f1(Lc.Ts)} °C; reference ${a.tref??"–"} °C (+${f1(Math.max(Lc.dT,0))} °C)`],["After slope",Lc.L3,`+10% per 1% × ${a.slope}%`]];
- $("steps").innerHTML=stp.map((x,i)=>`<div class="step"><div>${x[0]}<div class="note">${esc(x[2])}</div></div><div class="track"><div class="bar ${i?"add":""}" style="width:${(x[1]/mx*100).toFixed(1)}%"></div></div><b>${fmt(x[1])} m</b></div>`).join("");
+ if(!hasL)$("steps").innerHTML=`<p>Choose the aircraft that mostly operates, or enter its reference field length, to calculate the runway length. Code number ${a.n} alone only says the reference field length is ${["under 800 m","800 m up to 1 199 m","1 200 m up to 1 799 m","1 800 m or more"][a.n-1]}.</p>`;
+ else{const mx=Lc.L3,stp=[["Reference field length",Lc.L0,""],["After elevation",Lc.L1,`+7% per 300 m × ${fmt(a.elev)} m`],["After temperature",Lc.L2,`Standard ${f1(Lc.Ts)} °C; reference ${a.tref??"–"} °C (+${f1(Math.max(Lc.dT,0))} °C)`],["After slope",Lc.L3,`+10% per 1% × ${a.slope}%`]];
+ $("steps").innerHTML=stp.map((x,i)=>`<div class="step"><div>${x[0]}<div class="note">${esc(x[2])}</div></div><div class="track"><div class="bar ${i?"add":""}" style="width:${(x[1]/mx*100).toFixed(1)}%"></div></div><b>${fmt(x[1])} m</b></div>`).join("")}
  const all=TYPES.map(([k])=>calc(a,k));
  const items=[["Runway width",x=>x.w?x.w+" m":"–"],["Strip, each side",x=>x.sw+" m"],["Strip beyond end",x=>x.sl+" m"],["Graded, each side",x=>x.gw+" m"],["RESA minimum",x=>x.resaMin?x.resaMin+" m":"Rec. only"],["RESA recommended",x=>x.resaRec+" m"],["Holding position",x=>x.hp?x.hp+" m":"n/a"],["Runway–taxiway",x=>x.ts?x.ts+" m":"–"]];
  $("cmpT").innerHTML=`<thead><tr><th>Item</th>${TYPES.map(([k,n])=>`<th${k===st.type?' style="color:var(--ink)"':""}>${n}</th>`).join("")}</tr></thead><tbody>`+items.map(([n,fn])=>{const v=all.map(fn);return`<tr><td>${n}</td>${v.map((t,i)=>`<td class="v" style="${i&&t!==v[i-1]?"color:var(--red)":""}">${t}</td>`).join("")}</tr>`}).join("")+"</tbody>";
@@ -362,7 +379,7 @@ function render(){
   if(o.itr)ow.push(["Inner transitional","Slope",o.itr+"%"]);
   $("olsBody").innerHTML=ow.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="v">${x[2]}</td></tr>`).join("");
  }
- const ch=[["Runway length","aLen",Lc.L3,null,"Planning estimate"],["Runway width","aWid",r.w,null,"R"],["Strip, each side","aStrip",r.sw,null,r.prec?"S":"R"],["Strip beyond end","aStripL",r.sl,null,"S"],["RESA length","aResa",r.resaMin,r.resaRec,r.resaMin?"S":"R"],["RESA width","aResaW",r.resaW,null,"S"]];
+ const ch=[["Runway length","aLen",hasL?Lc.L3:null,null,"Planning estimate"],["Runway width","aWid",r.w,null,"R"],["Strip, each side","aStrip",r.sw,null,r.prec?"S":"R"],["Strip beyond end","aStripL",r.sl,null,"S"],["RESA length","aResa",r.resaMin,r.resaRec,r.resaMin?"S":"R"],["RESA width","aResaW",r.resaW,null,"S"]];
  const out=[];
  $("chkBody").innerHTML=ch.map(([n,id,req,rec,t])=>{
   const v=num(id);if(v==null||req==null&&rec==null)return"";
@@ -374,7 +391,7 @@ function render(){
   out.push(`${n}: ${fmt(v)} m vs ${rq} — ${res}`);
   return`<tr><td>${n}</td><td class="v">${fmt(v)} m</td><td>${rq}</td><td class="res ${cls}">${res}</td></tr>`;
  }).join("")||`<tr><td colspan="4" class="note">No actual dimensions entered yet.</td></tr>`;
- drawPlan(r,Lc.L3);
+ drawPlan(r,hasL?Lc.L3:null);
  last={a,r,Lc,out,name:AC[+$("ac").value][0]};
  save();
 }
@@ -382,28 +399,27 @@ function render(){
 function pick(){
  const a=AC[+$("ac").value];
  if(a[1]!==""){$("arfl").value=a[1];$("span").value=a[2];$("omgws").value=a[3];$("eng").value=a[5]>=4?"4":String(a[5]>2?3:2)}
- $("acnote").textContent=a[1]===""?"Enter your aircraft's figures.":"Indicative planning figures; check the manufacturer's airport planning document.";
+ else{$("arfl").value="";$("span").value="";$("omgws").value=""}
+ $("acnote").textContent=a[1]===""?"Optional. Needed for runway length.":`Aircraft code ${codeNo(a[1])}${codeLet(a[2])}. Indicative planning figures; check the manufacturer's airport planning document.`;
  render();
 }
 
-const IDS=["ac","arfl","span","omgws","eng","elev","tref","slope","aLen","aWid","aStrip","aStripL","aResa","aResaW"];
-function save(){try{localStorage.setItem("aerodrome-planner",JSON.stringify({t:st.type,v:IDS.map(i=>$(i).value)}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem("aerodrome-planner")||"null");if(d){st.type=d.t||st.type;IDS.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});return true}}catch(e){}return false}
+const IDS=["cn","cl","ac","arfl","span","omgws","eng","elev","tref","slope","aLen","aWid","aStrip","aStripL","aResa","aResaW"];
+function save(){try{localStorage.setItem("aerodrome-planner-2",JSON.stringify({t:st.type,v:IDS.map(i=>$(i).value)}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("aerodrome-planner-2")||"null");if(d){st.type=d.t||st.type;IDS.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});return true}}catch(e){}return false}
 
 $("ac").addEventListener("change",pick);
 $("types").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.type=b.dataset.t;render()}});
-document.addEventListener("input",e=>{if(e.target.id==="ac")return;if(["arfl","span","omgws"].includes(e.target.id))$("ac").value="0",$("acnote").textContent="Custom aircraft.";render()});
-$("eng").addEventListener("change",render);
+document.addEventListener("input",e=>{if(e.target.id==="ac")return;if(["arfl","span","omgws"].includes(e.target.id)&&$("ac").value!=="0"){$("acnote").textContent="Edited aircraft figures."}render()});
+$("eng").addEventListener("change",render);$("cn").addEventListener("change",render);$("cl").addEventListener("change",render);
 $("copy").addEventListener("click",async()=>{
  if(!last)return;const{a,r,Lc,out,name}=last;
- const t=[`Aerodrome planner — ${name} (code ${r.code}), ${TYPES.find(x=>x[0]===st.type)[1]} runway`,`Runway length (planning): ${fmt(Lc.L3)} m (ARFL ${fmt(a.arfl)} m; elev ${a.elev} m; ref temp ${a.tref} °C; slope ${a.slope}%)`,...r.rows.map(x=>`${x[0]}: ${x[1]} [${x[2]==="S"?"Standard":"Recommendation"}, Annex 14 ${x[3]}]`),...(out.length?["","Compliance check:",...out]:[]),"","Source: ICAO Annex 14 Vol I, 8th Ed. incl. Amdt 15; Doc 9157 Part 1. Planning support only."].join("\n");
+ const t=[`Aerodrome planner — aerodrome reference code ${r.code}, ${TYPES.find(x=>x[0]===st.type)[1]} runway`,Lc?`Runway length (planning) for ${name}: ${fmt(Lc.L3)} m (ARFL ${fmt(a.arfl)} m; elev ${a.elev} m; ref temp ${a.tref} °C; slope ${a.slope}%)`:"Runway length: no aircraft selected",...r.rows.map(x=>`${x[0]}: ${x[1]} [${x[2]==="S"?"Standard":"Recommendation"}, Annex 14 ${x[3]}]`),...(out.length?["","Compliance check:",...out]:[]),"","Source: ICAO Annex 14 Vol I, 8th Ed. incl. Amdt 15; Doc 9157 Part 1. Planning support only."].join("\n");
  try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked by the browser."}
 });
-const ro=new ResizeObserver(()=>{if(last)drawPlan(last.r,last.Lc.L3)});ro.observe($("plan"));
+const ro=new ResizeObserver(()=>{if(last)drawPlan(last.r,last.Lc?last.Lc.L3:null)});ro.observe($("plan"));
 
-if(!load()){$("ac").value="10"}
-const a0=AC[+$("ac").value];
-if(!$("arfl").value&&a0[1]!==""){pick()}else{$("acnote").textContent=a0[1]===""?"Custom aircraft.":"Indicative planning figures; check the manufacturer's airport planning document.";render()}
+if(!load()){$("ac").value="7";pick()}else{const a0=AC[+$("ac").value];$("acnote").textContent=a0[1]===""?"Optional. Needed for runway length.":`Aircraft code ${codeNo(a0[1])}${codeLet(a0[2])}. Indicative planning figures.`;render()}
 }
 </script>
 </body>
