@@ -1,0 +1,224 @@
+make,model,code,arfl,span,omgws
+DeHavilland Canada,DHC2,1A,381,14.6,3.3
+DeHavilland Canada,DHC2T,1A,427,14.6,3.3
+Britten Norman,BN2A,1A,353,14.9,4.0
+Cessna,152,1A,408,10.0,
+Cessna,172 S,1A,381,11.0,2.7
+Cessna,180,1A,367,10.9,
+Cessna,182 S,1A,462,11.0,2.9
+Cessna,Stationair 6,1A,543,11.0,2.9
+Cessna,Turbo 6,1A,500,11.0,2.9
+Cessna,Stationair 7,1A,600,10.9,
+Cessna,Turbo 7,1A,567,10.9,
+Cessna,Skylane,1A,479,10.9,
+Cessna,Turbo Skylane,1A,470,10.9,
+Cessna,310,1A,518,11.3,
+Cessna,310 Turbo,1A,507,11.3,
+Cessna,Golden Eagle 421 C,1A,708,12.5,
+Cessna,Titan 404,1A,721,14.1,
+Piper,PA28-161,1A,494,10.7,3.2
+Piper,PA28-181,1A,490,10.8,3.2
+Piper,PA28R-201,1A,487,10.8,3.4
+Piper,PA32R-301,1A,539,11.0,3.5
+Piper,PA32R-301T,1A,756,11.0,3.5
+Piper,PA34-220T,1A,520,11.9,3.5
+Piper,PA44-180,1A,671,11.8,3.2
+Piper,PA46-350P,1A,637,13.1,3.9
+Raytheon/Beechcraft,A24R,1A,603,10.0,3.9
+Raytheon/Beechcraft,A36,1A,670,10.2,2.9
+Raytheon/Beechcraft,76,1A,430,11.6,3.3
+Raytheon/Beechcraft,B55,1A,457,11.5,2.9
+Raytheon/Beechcraft,B60,1A,793,12.0,3.4
+Raytheon/Beechcraft,B100,1A,579,14.0,4.3
+Cessna,525,1B,939,14.3,4.1
+DeHavilland Canada,DHC3,1B,497,17.7,3.7
+DeHavilland Canada,DHC6,1B,695,19.8,4.1
+LET,L410 UPV,1B,740,19.5,4.0
+Raytheon/Beechcraft,E18S,1B,753,15.0,3.9
+Raytheon/Beechcraft,B80,1B,427,15.3,4.3
+Raytheon/Beechcraft,C90,1B,488,15.3,4.3
+Raytheon/Beechcraft,200,1B,579,16.6,5.6
+Short,SC7-3/SC7-3A,1B,616,19.8,4.6
+DeHavilland Canada,DHC7,1C,689,28.4,7.8
+Lear Jet,24F,2A,1005,10.9,2.5
+Lear Jet,28/29,2A,912,13.4,2.5
+Pilatus,PC-12,2B,810,16.3,4.5
+Pilatus,PC-24,2B,830,17.0,3.3
+LET,L410 UPV-E,2B,920,20.02,4.0
+LET,L410 UPV-E9,2B,952,20.02,4.0
+LET,L410 UPV-E20,2B,1050,20.02,4.0
+LET,L420,2B,920,20.02,4.0
+Shorts,SD3-30,2B,1106,22.8,4.6
+Dassault Aviation,Falcon 10,3A,1615,13.1,3.0
+Hawker Siddeley,HS 125-400,3A,1646,14.3,3.3
+Hawker Siddeley,HS 125-600,3A,1646,14.3,3.3
+Hawker Siddeley,HS 125-700,3A,1768,14.3,3.3
+Lear Jet,24D,3A,1200,10.9,2.5
+Lear Jet,35A/36A,3A,1458,12.0,2.5
+Lear Jet,54,3A,1217,13.4,2.5
+Lear Jet,55,3A,1292,13.4,2.5
+Bombardier,CRJ 100,3B,1470,21.2,4.0
+Bombardier,CRJ 100ER,3B,1720,21.2,4.0
+Bombardier,CRJ 200,3B,1440,21.2,4.0
+Bombardier,CRJ 200ER,3B,1700,21.2,4.0
+Dassault Aviation,Falcon 20,3B,1463,16.3,3.7
+Dassault Aviation,Falcon 200,3B,1700,16.3,3.5
+Dassault Aviation,F50/F50EX,3B,1586,18.9,4.5
+Dassault Aviation,Falcon 900,3B,1504,19.3,4.6
+Dassault Aviation,Falcon 900EX,3B,1590,19.3,4.6
+Dassault Aviation,F2000,3B,1658,19.3,5.0
+Embraer,EMB-135 LR,3B,1745,20.0,4.1
+Fokker,F28-1000,3B,1646,23.6,5.8
+Fokker,F28-2000,3B,1646,23.6,5.8
+I.A.I.,SPX,3B,1644,16.6,
+I.A.I.,Galaxy,3B,1798,17.7,
+Gulfstream,G IV-SP,3B,1661,23.7,4.8
+Nord,262,3B,1260,21.9,3.4
+Antonov,AN24,3C,1600,29.2,8.8
+Airbus,A220-100,3C,1423,35.1,6.7
+Airbus,A220-300,3C,1797,35.1,6.7
+Airbus,A318-100,3C,1779,34.1,8.9
+Airbus,A319-100 w/o sharklets,3C,1799,34.1,8.9
+Airbus,A319-100 with sharklets,3C,1799,35.8,8.9
+Airbus,A319neo,3C,1735,35.8,8.9
+Airbus,A320-200 w/o sharklets (alternate MTOW),3C,1797,34.1,8.9
+Airbus,A320-200 with sharklets (alternate MTOW),3C,1797,35.8,8.9
+Airbus,A320neo,3C,1775,35.8,8.9
+Boeing,B717-200,3C,1670,28.4,5.4
+Boeing,B737-600,3C,1690,34.3,7.0
+Boeing,B737-700,3C,1598,34.3,7.0
+Boeing,B737-800 (alternate MTOW),3C,1799,34.3,7.0
+Boeing,B737-900 (alternate MTOW),3C,1799,34.3,7.0
+Boeing,B737-7 (alternate MTOW),3C,1799,35.9,7.0
+Boeing,B737-8 (alternate MTOW),3C,1799,35.9,7.0
+Boeing,B737-9 (alternate MTOW),3C,1799,35.9,7.0
+Convair,240,3C,1301,28.0,8.4
+Convair,440,3C,1564,32.1,8.6
+Convair,580,3C,1341,32.1,8.6
+Convair,600,3C,1378,28.0,8.4
+Convair,640,3C,1570,32.1,8.6
+Douglas,DC3,3C,1204,28.8,5.8
+Douglas,DC4,3C,1542,35.8,8.5
+Douglas,DC6A/6B,3C,1375,35.8,8.5
+Douglas,DC9-20,3C,1551,28.5,6.0
+Embraer,EMB-120 ER,3C,1481,19.8,6.6
+Embraer,EMB-170-100 STD,3C,1431,26.0,6.3
+Embraer,EMB-170-100 LR,3C,1524,26.0,6.3
+Embraer,EMB-170-200 LR/SU,3C,1715,26.0,6.3
+Embraer,EMB-190-100 STD,3C,1614,28.7,7.2
+Embraer,EMB-190-200 STD,3C,1779,28.7,7.2
+Fokker,F27-500,3C,1670,29.0,7.9
+Fokker,F27-600,3C,1670,29.0,7.9
+Fokker,F28-3000,3C,1640,25.1,5.8
+Fokker,F28-4000,3C,1640,25.1,5.8
+Fokker,F28-6000,3C,1400,25.1,5.8
+Fokker,F50,3C,1355,29.0,8.0
+McDonnell Douglas,MD90,3C,1798,32.9,6.2
+SAAB,340A,3C,1220,21.4,7.3
+SAAB,340B,3C,1220,22.84,7.3
+SAAB,2000,3C,1340,24.8,8.9
+Airbus,A300 B2,3D,1676,44.8,10.9
+BAe,ATP,3D,1540,30.6,9.3
+DeHavilland Canada,DHC5D,3D,1471,29.3,10.2
+Bombardier,CRJ 100LR,4B,1880,21.2,4.0
+Bombardier,CRJ 200LR,4B,1850,21.2,4.0
+Dassault Aviation,Falcon 20-5 (Retrofit),4B,1859,16.3,3.7
+Embraer,EMB-145 LR,4B,2269,20.0,4.1
+Airbus,A320-200 w/o sharklets,4C,2111,34.1,8.9
+Airbus,A320-200 with sharklets,4C,2108,35.8,8.9
+Airbus,A321-200 w/o sharklets,4C,2513,34.1,8.9
+Airbus,A321-200 with sharklets,4C,2513,35.8,8.9
+Airbus,A321neo,4C,2366,35.8,8.9
+BAC,1-11-200,4C,1884,27.0,5.2
+BAC,1-11-300,4C,2484,27.0,5.2
+BAC,1-11-400,4C,2420,27.0,5.2
+BAC,1-11-475,4C,2286,28.5,5.4
+BAC,1-11-500,4C,2408,28.5,5.2
+Boeing,B727-100,4C,2502,32.9,6.9
+Boeing,B727-200,4C,3176,32.9,6.9
+Boeing,B737-100,4C,2499,28.4,6.4
+Boeing,B737-200,4C,2295,28.4,6.4
+Boeing,B737-300,4C,2160,28.9,6.4
+Boeing,B737-400,4C,2550,28.9,6.4
+Boeing,B737-500,4C,2470,28.9,6.4
+Boeing,B737-800,4C,2090,34.3,7.0
+Boeing,B737-900,4C,2240,34.3,7.0
+Boeing,B737-7,4C,2375,35.9,7.0
+Boeing,B737-8,4C,2600,35.9,7.0
+Boeing,B737-9,4C,3100,35.9,7.0
+Embraer,EMB-170-200 STD,4C,2221,26.0,6.3
+Embraer,EMB-170-200 LR,4C,2221,28.7,6.3
+Embraer,EMB-170-200 AR,4C,2221,26.0,6.3
+Embraer,EMB-190-100 LR,4C,2064,28.7,7.2
+Embraer,EMB-190-100 IGW,4C,2220,28.7,7.2
+Embraer,EMB-190-200 LR,4C,2179,28.7,7.2
+Embraer,EMB-190-200 AR,4C,2383,28.7,7.2
+Fokker,F100,4C,1840,28.1,6.0
+Gulfstream,G V,4C,1863,28.5,5.1
+Douglas,DC9-10,4C,1975,27.2,5.9
+Douglas,DC9-15,4C,1990,27.3,6.0
+Douglas,DC9-20,4C,1560,28.4,6.0
+Douglas,DC9-30,4C,2134,28.5,5.9
+Douglas,DC9-40,4C,2091,28.5,5.9
+Douglas,DC9-50,4C,2451,28.5,5.9
+McDonnell Douglas,MD81,4C,2290,32.9,6.2
+McDonnell Douglas,MD82,4C,2280,32.9,6.2
+McDonnell Douglas,MD83,4C,2470,32.9,6.2
+McDonnell Douglas,MD87,4C,2260,32.9,6.2
+McDonnell Douglas,MD88,4C,2470,32.9,6.2
+Airbus,A300B4-200,4D,2727,44.8,11.1
+Airbus,A300-600R,4D,2279,44.8,11.1
+Airbus,A310-300,4D,2350,43.9,11.0
+Boeing,B707-300,4D,3088,44.4,7.9
+Boeing,B707-400,4D,3277,44.4,7.9
+Boeing,B720,4D,1981,39.9,7.5
+Boeing,B757-200,4D,1980,38.1,8.6
+Boeing,B757-300,4D,2400,38.1,8.6
+Boeing,B767-200,4D,1981,47.6,10.8
+Boeing,B767-300ER,4D,2540,47.6,10.9
+Boeing,B767-400ER,4D,3130,51.9,10.8
+Canadair,CL44D-4,4D,2240,43.4,10.5
+Ilyushin,18V,4D,1980,37.4,9.9
+Ilyushin,62M,4D,3280,43.2,8.0
+Lockheed,L100-20,4D,1829,40.8,4.9
+Lockheed,L100-30,4D,1829,40.4,4.9
+Lockheed,L188,4D,2066,30.2,10.5
+Lockheed,L1011-1,4D,2426,47.3,12.8
+Lockheed,L1011-100/200,4D,2469,47.3,12.8
+Lockheed,L1011-500,4D,2844,47.3,12.8
+Douglas,DC8-61,4D,3048,43.4,7.5
+Douglas,DC8-62,4D,3100,45.2,7.6
+Douglas,DC8-63,4D,3179,45.2,7.6
+Douglas,DC8-71,4D,2770,43.4,7.5
+Douglas,DC8-72,4D,2980,45.2,7.6
+Douglas,DC8-73,4D,3050,45.2,7.6
+McDonnell Douglas,DC10-10,4D,3200,47.4,12.6
+McDonnell Douglas,DC10-30,4D,3170,50.4,12.6
+McDonnell Douglas,DC10-40,4D,3124,50.4,12.6
+Tupolev,TU134A,4D,2400,29.0,10.3
+Tupolev,TU154,4D,2160,37.6,12.4
+Airbus,A330-200,4E,2820,60.3,12.6
+Airbus,A330-300,4E,2776,60.3,12.6
+Airbus,A340-200,4E,2891,60.3,12.6
+Airbus,A340-300,4E,2989,60.3,12.6
+Airbus,A340-500,4E,3023,63.4,12.6
+Airbus,A340-600,4E,3189,63.4,12.6
+Airbus,A350-900,4E,2631,64.7,12.9
+Airbus,A350-1000,4E,2754,64.7,12.8
+Boeing,B747-100,4E,3060,59.6,12.4
+Boeing,B747-200,4E,3150,59.6,12.4
+Boeing,B747-300,4E,3292,59.6,12.4
+Boeing,B747-400,4E,2890,64.95,12.6
+Boeing,B747-SR,4E,1860,59.6,12.4
+Boeing,B747-SP,4E,2710,59.6,12.4
+Boeing,B777-200,4E,2390,61.0,12.9
+Boeing,B777-200ER,4E,3110,61.0,12.9
+Boeing,B777-300,4E,3140,60.9,12.9
+Boeing,B777-300ER,4E,3120,64.8,12.9
+Boeing,B787-8,4E,2600,60.1,9.8
+Boeing,B787-9,4E,2800,60.1,9.8
+Boeing,B787-10,4E,2800,60.1,9.8
+McDonnell Douglas,MD11,4E,3130,52.05,12.6
+Airbus,A380,4F,2865,79.8,14.3
+Boeing,B747-8,4F,2956,68.4,12.7
+Boeing,B777-9 (preliminary),4F,2900,71.8,12.8
