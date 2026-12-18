@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerodrome planner</title>
+<meta name="claude:search" content="A calculator for aerodrome physical requirements under ICAO Annex 14. Choose an aircraft or enter its reference field length, wingspan and gear span, pick the runway type, and get the reference code, corrected runway length, runway width, shoulders, strip, RESA, holding positions, taxiway separation and approach surfaces. It draws a scaled plan of the runway, compares all approach types and checks an existing runway for compliance. Also called an airport design or Annex 14 requirements tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#191919);--red:#e4002b;--ok:light-dark(#0a7a3d,#4cc985);--grass:light-dark(#cfe7bd,#23361b);--graded:light-dark(#a9d38e,#2f4a24);--resa:light-dark(#e8d6a8,#4a3e22);--tar:#2b2f33;--shoulder:#6e747a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--grey);margin:4px 0 18px;max-width:70ch}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--ink)}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{margin:6px 0 0;color:var(--grey)}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:24px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+label{display:block;font-size:14px;color:var(--grey);margin:8px 0 3px}
+input,select{width:100%;font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus{outline:3px solid var(--red);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;font:600 14px Archivo,system-ui,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;padding:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--grey);margin:6px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 16px;border-top:3px solid var(--ink)}
+.fig{padding:12px 14px 12px 0}
+.fig .big{font-size:clamp(36px,4.2vw,54px);font-variant-numeric:tabular-nums}
+.fig .big.red{color:var(--red)}
+.fig div:last-child{font-size:14px;color:var(--grey)}
+#plan{width:100%;height:300px;display:block;margin-top:14px;background:var(--soft);border-radius:4px}
+.warn{border-left:4px solid var(--red);padding:8px 12px;background:var(--soft);margin-top:12px;font-size:15px}
+.warn:empty{display:none}
+</style>
+<header class="band">
+ <div class="wrap">
+  <h1>Aerodrome planner</h1>
+  <p>ICAO Annex 14, Volume I requirements from the aircraft and runway type</p>
+  <div class="top">
+   <form id="f" autocomplete="off">
+    <fieldset>
+     <legend>Critical aircraft</legend>
+     <label for="ac">Aircraft</label>
+     <select id="ac"></select>
+     <div class="two">
+      <div><label for="arfl">Ref. field length (m)</label><input id="arfl" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div><label for="span">Wingspan (m)</label><input id="span" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div><label for="omgws">Outer main gear span (m)</label><input id="omgws" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div><label for="eng">Engines</label><select id="eng"><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></div>
+     </div>
+     <p class="note" id="acnote"></p>
+    </fieldset>
+    <fieldset>
+     <legend>Runway type</legend>
+     <div class="seg" id="types"></div>
+    </fieldset>
+    <fieldset>
+     <legend>Site conditions (for runway length)</legend>
+     <div class="two">
+      <div><label for="elev">Elevation (m)</label><input id="elev" type="number" inputmode="decimal" step="1" value="9"></div>
+      <div><label for="tref">Reference temp (°C)</label><input id="tref" type="number" inputmode="decimal" step="0.1" value="32"></div>
+      <div><label for="slope">Effective slope (%)</label><input id="slope" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+     </div>
+    </fieldset>
+   </form>
+   <div>
+    <div class="figs">
+     <div class="fig"><div class="big red" id="kCode">–</div><div>Reference code</div></div>
+     <div class="fig"><div class="big" id="kLen">–</div><div>Runway length (m)</div></div>
+     <div class="fig"><div class="big" id="kStrip">–</div><div>Strip width (m)</div></div>
+     <div class="fig"><div class="big" id="kResa">–</div><div>RESA length (m)</div></div>
+    </div>
+    <svg id="plan" role="img" aria-label="Plan view of runway, shoulders, strip and RESA"></svg>
+    <p class="note">Plan view: widths and end areas to scale; the runway's length is shortened to fit.</p>
+    <div class="warn" id="warn"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--grey);font-weight:600}
+td.v{font-weight:600;white-space:nowrap}
+.b{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:3px;border:1.5px solid currentColor}
+.b.S{color:var(--red)}.b.R{color:var(--grey)}
+.ref{color:var(--grey);font-size:14px;white-space:nowrap}
+.alt{background:var(--soft)}
+</style>
+<section class="band alt" id="req">
+ <div class="wrap">
+  <h2>Requirements for this runway</h2>
+  <p class="lead"><span class="b S">Standard</span> must be met; <span class="b R">Recommendation</span> should be met. Distances from the runway centre line are per side.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Requirement</th><th>Type</th><th>Annex 14 ref.</th><th>Note</th></tr></thead><tbody id="reqBody"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="lenSec">
+ <div class="wrap">
+  <h2>How the runway length is worked out</h2>
+  <p class="lead">Doc 9157 Part 1 method: the aeroplane reference field length (sea level, standard atmosphere, no wind, level runway) is corrected for the site.</p>
+  <div id="steps"></div>
+ </div>
+</section>
+
+<style>
+.step{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar{height:14px;background:var(--ink);border-radius:2px}
+.bar.add{background:var(--red)}
+.step b{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr) auto}.step .track{grid-column:1/-1;order:3}}
+</style>
+
+<section class="band alt" id="cmp">
+ <div class="wrap">
+  <h2>All runway types for this aircraft</h2>
+  <p class="lead">The same aircraft, compared across the four runway types. Red marks where the type changes the requirement.</p>
+  <div class="scroll"><table id="cmpT"></table></div>
+ </div>
+</section>
+
+<section class="band" id="ols">
+ <div class="wrap">
+  <h2>Approach obstacle limitation surfaces</h2>
+  <p class="lead">Table 4-1 dimensions for the selected runway type and code number.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Surface</th><th>Dimension</th><th>Value</th></tr></thead><tbody id="olsBody"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}
+.res{font-weight:600}.res.ok{color:var(--ok)}.res.bad{color:var(--red)}.res.rec{color:var(--grey)}
+button.copy{min-height:44px;padding:8px 18px;font:600 15px Archivo,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:4px;cursor:pointer}
+</style>
+<section class="band alt" id="check">
+ <div class="wrap">
+  <h2>Check an existing runway</h2>
+  <p class="lead">Enter the runway's actual dimensions, for example from the aerodrome manual or AIP AD 2. Leave a box empty to skip it.</p>
+  <form id="g" class="chk" autocomplete="off">
+   <div><label for="aLen">Runway length (m)</label><input id="aLen" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="aWid">Runway width (m)</label><input id="aWid" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="aStrip">Strip, each side of centre line (m)</label><input id="aStrip" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="aStripL">Strip beyond runway end (m)</label><input id="aStripL" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="aResa">RESA length (m)</label><input id="aResa" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="aResaW">RESA width (m)</label><input id="aResaW" type="number" inputmode="decimal" min="0"></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Actual</th><th>Required</th><th>Result</th></tr></thead><tbody id="chkBody"></tbody></table></div>
+  <p style="margin-top:18px"><button class="copy" id="copy" type="button">Copy summary</button> <span class="note" id="copied"></span></p>
+ </div>
+</section>
+
+<style>
+footer{border-top:3px solid var(--ink)}
+footer li{margin-bottom:6px}
+</style>
+<footer class="band" id="src">
+ <div class="wrap">
+  <h2>Sources and limits</h2>
+  <ul>
+   <li>Values from ICAO Annex 14, Volume I, 8th Edition (2018) incorporating Amendment 15. Later amendments (9th Edition 2022, Amendments 17 and 18) may change some figures; Amendment 18 revises strip widths for code number 3 non-instrument runways.</li>
+   <li>Runway length uses the corrections of the Aerodrome Design Manual (Doc 9157), Part 1: +7% per 300 m elevation, +1% per °C of reference temperature above standard, +10% per 1% effective slope. It is a planning estimate; final length needs the aircraft's own performance data for the intended operations.</li>
+   <li>Aircraft presets are indicative planning figures. Replace them with values from the manufacturer's airport planning document before use.</li>
+   <li>National rules (CAA Sri Lanka standards, differences in AIP GEN 1.7) take precedence over ICAO values where they differ.</li>
+   <li>For planning support only. Not a substitute for an aerodrome design study or regulatory approval.</li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const TYPES=[["NI","Non-instrument"],["NPA","Non-precision"],["P1","Precision CAT I"],["P23","Precision CAT II/III"]];
+const AC=[
+ ["Custom","",0,0,0,2],
+ ["Cessna 172",500,11.0,2.7,1],
+ ["Beechcraft King Air 350",1000,17.65,5.6,2],
+ ["ATR 72-600",1333,27.05,4.1,2],
+ ["De Havilland Dash 8-400",1425,28.42,8.8,2],
+ ["Airbus A320neo",2100,35.8,8.95,2],
+ ["Boeing 737-800",2300,35.79,7.0,2],
+ ["Airbus A330-300",2500,60.3,12.6,2],
+ ["Boeing 787-9",2900,60.12,11.0,2],
+ ["Airbus A350-900",2600,64.75,12.9,2],
+ ["Boeing 777-300ER",3200,64.8,12.9,2],
+ ["Boeing 747-8",3100,68.4,12.7,4],
+ ["Airbus A380-800",3000,79.75,14.3,4]
+];
+const T31={i:{A:[77.5,77.5,null,null],B:[82,82,152,null],C:[88,88,158,158],D:[null,null,166,166],E:[null,null,172.5,172.5],F:[null,null,180,180]},
+ n:{A:[37.5,47.5,null,null],B:[42,52,87,null],C:[48,58,93,93],D:[null,null,101,101],E:[null,null,107.5,107.5],F:[null,null,115,115]}};
+const OLS={
+ NI1:{con:35,ih:2000,ie:60,d:30,dv:10,s1:[1600,5],tr:20},
+ NI2:{con:55,ih:2500,ie:80,d:60,dv:10,s1:[2500,4],tr:20},
+ NI3:{con:75,ih:4000,ie:150,d:60,dv:10,s1:[3000,3.33],tr:14.3},
+ NI4:{con:100,ih:4000,ie:150,d:60,dv:10,s1:[3000,2.5],tr:14.3},
+ NPA12:{con:60,ih:3500,ie:140,d:60,dv:15,s1:[2500,3.33],tr:20},
+ NPA3:{con:75,ih:4000,ie:280,d:60,dv:15,s1:[3000,2],s2:[3600,2.5],h:8400,tot:15000,tr:14.3},
+ NPA4:{con:100,ih:4000,ie:280,d:60,dv:15,s1:[3000,2],s2:[3600,2.5],h:8400,tot:15000,tr:14.3},
+ P12:{con:60,ih:3500,ia:[90,60,900,2.5],ie:140,d:60,dv:15,s1:[3000,2.5],s2:[12000,3],tot:15000,tr:14.3,itr:40},
+ P34:{con:100,ih:4000,ia:[120,60,900,2],ie:280,d:60,dv:15,s1:[3000,2],s2:[3600,2.5],h:8400,tot:15000,tr:14.3,itr:33.3}
+};
+const st={type:"P1"};
+const fmt=n=>n==null||isNaN(n)?"–":Math.round(n).toLocaleString("en-GB");
+const f1=n=>(Math.round(n*10)/10).toLocaleString("en-GB");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=i=>{const v=parseFloat($(i).value);return isNaN(v)?null:v};
+
+$("ac").innerHTML=AC.map((a,i)=>`<option value="${i}">${esc(a[0])}</option>`).join("");
+$("types").innerHTML=TYPES.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="false">${n}</button>`).join("");
+
+function codeNo(l){return l<800?1:l<1200?2:l<1800?3:4}
+function codeLet(w){return w<15?"A":w<24?"B":w<36?"C":w<52?"D":w<65?"E":w<80?"F":"F+"}
+
+function width(n,g){
+ const c=g<4.5?0:g<6?1:g<9?2:g<15?3:4;
+ const t={1:[18,18,23,null],2:[23,23,30,null],3:[30,30,30,45],4:[null,null,45,45]}[n];
+ return c>3?null:t[c];
+}
+
+function calc(a,type){
+ const n=codeNo(a.arfl),L=codeLet(a.span),inst=type!=="NI",prec=type==="P1"||type==="P23";
+ const r={n,L,code:n+L,inst,prec,rows:[],warn:[]};
+ if(L==="F+")r.warn.push("Wingspan of 80 m or more is beyond Table 1-1. See Doc 9157 Parts 1 and 2.");
+ if(type==="P23"&&n<3)r.warn.push("Precision approach CAT II/III is not tabulated for code number 1 or 2.");
+ let w=width(n,a.omgws);
+ if(w==null)r.warn.push("This code number and gear span combination has no width in 3.1.10. Check Doc 9157 Part 1.");
+ if(prec&&n<=2&&w!=null&&w<30)w=30;
+ r.w=w;
+ r.rows.push(["Runway width",w==null?"Not tabulated":`${w} m`,"R","3.1.10",prec&&n<=2?"At least 30 m for a precision approach runway, code 1 or 2":"From code number and outer main gear span"]);
+ let sh=null,shNote="";
+ if("DEF".includes(L)){
+  if(a.omgws>=9&&a.omgws<15){sh=L==="F"&&a.eng>=4?75:60;shNote="Overall width of runway plus shoulders"}
+  else shNote="Shoulders recommended; width for this gear span not tabulated";
+ }
+ r.sh=sh;
+ r.rows.push(["Runway shoulders","DEF".includes(L)?(sh?`${sh} m overall`:"Provide"):"Not required","R","3.2.1–3.2.2",shNote||"Recommended for code letter D, E or F"]);
+ if(L==="F")r.rows.push(["Paved shoulder (code F)","60 m overall","R","3.2.6","Runway and shoulder paved to this overall width"]);
+ const sl=n===1&&!inst?30:60;r.sl=sl;
+ r.rows.push(["Strip beyond runway end","≥ "+sl+" m","S","3.4.2","Before the threshold and beyond the runway or stopway end"]);
+ let sw,swT,swRef;
+ if(prec){sw=n>=3?140:70;swT="S";swRef="3.4.3"}
+ else if(type==="NPA"){sw=n>=3?140:70;swT="R";swRef="3.4.4"}
+ else{sw=n>=3?75:n===2?40:30;swT="R";swRef="3.4.5"}
+ r.sw=sw;
+ r.rows.push(["Strip width",`${sw} m each side (${sw*2} m total)`,swT,swRef,prec?"Wherever practicable":type==="NI"&&n===3?"Amendment 18 revises this value for code 3":""]);
+ const gw=inst?(n>=3?75:40):(n>=3?75:n===2?40:30);r.gw=gw;
+ r.rows.push(["Graded portion of strip",`${gw} m each side`,"R",inst?"3.4.8":"3.4.9","For aeroplanes running off the runway"+(prec&&n>=3?"; wider grading guidance in Attachment A, Section 9":"")]);
+ const resaReq=n>=3||inst;
+ const resaMin=resaReq?90:null,resaRec=n>=3?240:inst?120:30;
+ r.resaMin=resaMin;r.resaRec=resaRec;r.resaW=w?w*2:null;
+ r.rows.push(["RESA provided",resaReq?"Required at each end":"Recommended at each end",resaReq?"S":"R",resaReq?"3.5.1":"3.5.2",""]);
+ if(resaReq)r.rows.push(["RESA length (minimum)","≥ 90 m from strip end","S","3.5.3","May be reduced if an arresting system is installed, subject to State acceptance"]);
+ r.rows.push(["RESA length (recommended)","≥ "+resaRec+" m from strip end","R","3.5.4","As far as practicable"]);
+ r.rows.push(["RESA width",w?`≥ ${w*2} m (twice runway width)`:"Twice runway width","S","3.5.5",""]);
+ const hp={NI:[30,40,75,75],NPA:[40,40,75,75],P1:[60,60,90,90],P23:[null,null,90,90]}[type][n-1];r.hp=hp;
+ r.rows.push(["Runway-holding position",hp?`${hp} m from centre line`:"Not applicable","S","3.12.6, Table 3-2",prec&&n>=3?"May need more for ILS critical areas; 100 m may be needed for code 4 where the inner approach is wider than 120 m":prec?"May need more for ILS critical areas":""]);
+ const ts=T31[inst?"i":"n"][L==="F+"?"F":L]?.[n-1];r.ts=ts;
+ r.rows.push(["Runway to parallel taxiway",ts?`${ts} m centre line to centre line`:"Not tabulated","R","3.9.8, Table 3-1",""]);
+ return r;
+}
+
+function lengthCalc(a){
+ const L0=a.arfl,E=a.elev||0,Tr=a.tref,S=a.slope||0;
+ const Ts=15-0.0065*E;
+ const L1=L0*(1+0.07*E/300);
+ const dT=Tr==null?0:Tr-Ts;
+ const L2=L1*(1+0.01*Math.max(dT,0));
+ const L3=L2*(1+0.10*S);
+ const et=(L2/L0-1)*100;
+ return{L0,L1,L2,L3,Ts,dT,et};
+}
+
+function olsKey(type,n){
+ if(type==="NI")return"NI"+n;
+ if(type==="NPA")return n<=2?"NPA12":"NPA"+n;
+ return n<=2?(type==="P23"?null:"P12"):"P34";
+}
+
+function read(){return{arfl:num("arfl")||0,span:num("span")||0,omgws:num("omgws")||0,eng:+$("eng").value,elev:num("elev")||0,tref:num("tref"),slope:num("slope")||0}}
+
+function drawPlan(r,len){
+ const svg=$("plan"),W=svg.clientWidth||600,H=svg.clientHeight||300;
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const pad=34,half=r.sw,sl=r.sl,resa=r.resaRec,w=r.w||30,sh=r.sh?r.sh:w;
+ let s=(H-2*pad)/(2*half);
+ const endZone=sl+resa;
+ if(2*endZone*s>W*0.5)s=W*0.5/(2*endZone);
+ const cy=H/2,ez=endZone*s,rx0=ez+8,rx1=W-ez-8,rl=rx1-rx0;
+ const y=m=>cy-m*s,hh=m=>2*m*s;
+ const cs=getComputedStyle(document.documentElement);
+ const ink=cs.getPropertyValue("--ink").trim();
+ let g="";
+ g+=`<rect x="${rx0-sl*s}" y="${y(half)}" width="${rl+2*sl*s}" height="${hh(half)}" fill="var(--grass)"/>`;
+ g+=`<rect x="${rx0-sl*s}" y="${y(r.gw)}" width="${rl+2*sl*s}" height="${hh(r.gw)}" fill="var(--graded)"/>`;
+ const rw=Math.max(r.resaW||2*w,0)/2;
+ g+=`<rect x="${rx0-ez}" y="${y(rw)}" width="${resa*s}" height="${hh(rw)}" fill="var(--resa)"/>`;
+ g+=`<rect x="${rx1+sl*s}" y="${y(rw)}" width="${resa*s}" height="${hh(rw)}" fill="var(--resa)"/>`;
+ if(r.sh)g+=`<rect x="${rx0}" y="${y(sh/2)}" width="${rl}" height="${hh(sh/2)}" fill="var(--shoulder)"/>`;
+ g+=`<rect x="${rx0}" y="${y(w/2)}" width="${rl}" height="${Math.max(hh(w/2),3)}" fill="var(--tar)"/>`;
+ g+=`<line x1="${rx0+10}" y1="${cy}" x2="${rx1-10}" y2="${cy}" stroke="#fff" stroke-width="1.5" stroke-dasharray="10 8"/>`;
+ const bx=rx0+rl/2;
+ g+=`<path d="M${bx-6} ${y(half)-2} l6 ${hh(half)/2-6} l-6 12 l6 ${hh(half)/2-6}" stroke="var(--bg)" stroke-width="5" fill="none"/>`;
+ g+=`<text x="${bx}" y="${cy-Math.max(hh(w/2)/2,4)-8}" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">Runway ${fmt(len)} m × ${w} m</text>`;
+ g+=`<text x="${rx0-ez+resa*s/2}" y="${y(rw)-6}" text-anchor="middle" font-size="12" fill="${ink}">RESA ${resa} m</text>`;
+ g+=`<text x="${rx1+sl*s+resa*s/2}" y="${y(rw)-6}" text-anchor="middle" font-size="12" fill="${ink}">RESA ${resa} m</text>`;
+ const lx=rx0+20;
+ g+=`<line x1="${lx}" y1="${y(half)}" x2="${lx}" y2="${y(-half)}" stroke="${ink}" stroke-width="1"/>`;
+ g+=`<text x="${lx+6}" y="${y(half)+14}" font-size="12" fill="${ink}">Strip ${half*2} m (graded ${r.gw*2} m)</text>`;
+ g+=`<text x="${rx1-4}" y="${y(-half)-6}" text-anchor="end" font-size="12" fill="${ink}">Strip ${sl} m beyond each end</text>`;
+ svg.innerHTML=g;
+}
+
+let last=null;
+function render(){
+ const a=read();
+ document.querySelectorAll("#types button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===st.type));
+ const warn=[];
+ if(!a.arfl||!a.span){$("warn").textContent="Enter the reference field length and wingspan, or pick an aircraft.";return}
+ const r=calc(a,st.type),Lc=lengthCalc(a);
+ warn.push(...r.warn);
+ if(Lc.et>35)warn.push(`Elevation and temperature together add ${Math.round(Lc.et)}%. Above 35%, Doc 9157 asks for a specific performance study.`);
+ $("kCode").textContent=r.code;
+ $("kLen").textContent=fmt(Lc.L3);
+ $("kStrip").textContent=r.sw*2;
+ $("kResa").textContent=r.resaRec;
+ $("warn").textContent=warn.join(" ");
+ $("reqBody").innerHTML=r.rows.map(x=>`<tr><td>${x[0]}</td><td class="v">${x[1]}</td><td><span class="b ${x[2]}">${x[2]==="S"?"Standard":"Recommendation"}</span></td><td class="ref">${x[3]}</td><td>${x[4]}</td></tr>`).join("");
+ const mx=Lc.L3,stp=[["Reference field length",Lc.L0,""],["After elevation",Lc.L1,`+7% per 300 m × ${fmt(a.elev)} m`],["After temperature",Lc.L2,`Standard ${f1(Lc.Ts)} °C; reference ${a.tref??"–"} °C (+${f1(Math.max(Lc.dT,0))} °C)`],["After slope",Lc.L3,`+10% per 1% × ${a.slope}%`]];
+ $("steps").innerHTML=stp.map((x,i)=>`<div class="step"><div>${x[0]}<div class="note">${esc(x[2])}</div></div><div class="track"><div class="bar ${i?"add":""}" style="width:${(x[1]/mx*100).toFixed(1)}%"></div></div><b>${fmt(x[1])} m</b></div>`).join("");
+ const all=TYPES.map(([k])=>calc(a,k));
+ const items=[["Runway width",x=>x.w?x.w+" m":"–"],["Strip, each side",x=>x.sw+" m"],["Strip beyond end",x=>x.sl+" m"],["Graded, each side",x=>x.gw+" m"],["RESA minimum",x=>x.resaMin?x.resaMin+" m":"Rec. only"],["RESA recommended",x=>x.resaRec+" m"],["Holding position",x=>x.hp?x.hp+" m":"n/a"],["Runway–taxiway",x=>x.ts?x.ts+" m":"–"]];
+ $("cmpT").innerHTML=`<thead><tr><th>Item</th>${TYPES.map(([k,n])=>`<th${k===st.type?' style="color:var(--ink)"':""}>${n}</th>`).join("")}</tr></thead><tbody>`+items.map(([n,fn])=>{const v=all.map(fn);return`<tr><td>${n}</td>${v.map((t,i)=>`<td class="v" style="${i&&t!==v[i-1]?"color:var(--red)":""}">${t}</td>`).join("")}</tr>`}).join("")+"</tbody>";
+ const k=olsKey(st.type,r.n),o=k&&OLS[k];
+ if(!o)$("olsBody").innerHTML=`<tr><td colspan="3">Not tabulated for this runway type and code number.</td></tr>`;
+ else{
+  const ow=[["Conical","Height",o.con+" m"],["Conical","Slope","5%"],["Inner horizontal","Height","45 m"],["Inner horizontal","Radius",fmt(o.ih)+" m"]];
+  if(o.ia)ow.push(["Inner approach","Width",(r.L==="F"?140:o.ia[0])+" m"],["Inner approach","Distance from threshold",o.ia[1]+" m"],["Inner approach","Length",o.ia[2]+" m"],["Inner approach","Slope",o.ia[3]+"%"]);
+  ow.push(["Approach","Length of inner edge",o.ie+" m"],["Approach","Distance from threshold",o.d+" m"],["Approach","Divergence each side",o.dv+"%"],["Approach, first section","Length / slope",fmt(o.s1[0])+" m at "+o.s1[1]+"%"]);
+  if(o.s2)ow.push(["Approach, second section","Length / slope",fmt(o.s2[0])+" m at "+o.s2[1]+"%"]);
+  if(o.h)ow.push(["Approach, horizontal section","Length",fmt(o.h)+" m"]);
+  if(o.tot)ow.push(["Approach","Total length",fmt(o.tot)+" m"]);
+  ow.push(["Transitional","Slope",o.tr+"%"]);
+  if(o.itr)ow.push(["Inner transitional","Slope",o.itr+"%"]);
+  $("olsBody").innerHTML=ow.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="v">${x[2]}</td></tr>`).join("");
+ }
+ const ch=[["Runway length","aLen",Lc.L3,null,"Planning estimate"],["Runway width","aWid",r.w,null,"R"],["Strip, each side","aStrip",r.sw,null,r.prec?"S":"R"],["Strip beyond end","aStripL",r.sl,null,"S"],["RESA length","aResa",r.resaMin,r.resaRec,r.resaMin?"S":"R"],["RESA width","aResaW",r.resaW,null,"S"]];
+ const out=[];
+ $("chkBody").innerHTML=ch.map(([n,id,req,rec,t])=>{
+  const v=num(id);if(v==null||req==null&&rec==null)return"";
+  let res,cls;
+  if(req!=null&&v<req){res=t==="S"?"Below Standard":t==="R"?"Below Recommendation":"Shorter than estimate";cls=t==="S"?"bad":"rec"}
+  else if(rec!=null&&v<rec){res="Meets Standard, below Recommendation";cls="rec"}
+  else{res="Meets";cls="ok"}
+  const rq=rec?`${fmt(req)} m (rec. ${fmt(rec)} m)`:`${fmt(req)} m`;
+  out.push(`${n}: ${fmt(v)} m vs ${rq} — ${res}`);
+  return`<tr><td>${n}</td><td class="v">${fmt(v)} m</td><td>${rq}</td><td class="res ${cls}">${res}</td></tr>`;
+ }).join("")||`<tr><td colspan="4" class="note">No actual dimensions entered yet.</td></tr>`;
+ drawPlan(r,Lc.L3);
+ last={a,r,Lc,out,name:AC[+$("ac").value][0]};
+ save();
+}
+
+function pick(){
+ const a=AC[+$("ac").value];
+ if(a[1]!==""){$("arfl").value=a[1];$("span").value=a[2];$("omgws").value=a[3];$("eng").value=a[5]>=4?"4":String(a[5]>2?3:2)}
+ $("acnote").textContent=a[1]===""?"Enter your aircraft's figures.":"Indicative planning figures; check the manufacturer's airport planning document.";
+ render();
+}
+
+const IDS=["ac","arfl","span","omgws","eng","elev","tref","slope","aLen","aWid","aStrip","aStripL","aResa","aResaW"];
+function save(){try{localStorage.setItem("aerodrome-planner",JSON.stringify({t:st.type,v:IDS.map(i=>$(i).value)}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("aerodrome-planner")||"null");if(d){st.type=d.t||st.type;IDS.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});return true}}catch(e){}return false}
+
+$("ac").addEventListener("change",pick);
+$("types").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.type=b.dataset.t;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="ac")return;if(["arfl","span","omgws"].includes(e.target.id))$("ac").value="0",$("acnote").textContent="Custom aircraft.";render()});
+$("eng").addEventListener("change",render);
+$("copy").addEventListener("click",async()=>{
+ if(!last)return;const{a,r,Lc,out,name}=last;
+ const t=[`Aerodrome planner — ${name} (code ${r.code}), ${TYPES.find(x=>x[0]===st.type)[1]} runway`,`Runway length (planning): ${fmt(Lc.L3)} m (ARFL ${fmt(a.arfl)} m; elev ${a.elev} m; ref temp ${a.tref} °C; slope ${a.slope}%)`,...r.rows.map(x=>`${x[0]}: ${x[1]} [${x[2]==="S"?"Standard":"Recommendation"}, Annex 14 ${x[3]}]`),...(out.length?["","Compliance check:",...out]:[]),"","Source: ICAO Annex 14 Vol I, 8th Ed. incl. Amdt 15; Doc 9157 Part 1. Planning support only."].join("\n");
+ try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked by the browser."}
+});
+const ro=new ResizeObserver(()=>{if(last)drawPlan(last.r,last.Lc.L3)});ro.observe($("plan"));
+
+if(!load()){$("ac").value="10"}
+const a0=AC[+$("ac").value];
+if(!$("arfl").value&&a0[1]!==""){pick()}else{$("acnote").textContent=a0[1]===""?"Custom aircraft.":"Indicative planning figures; check the manufacturer's airport planning document.";render()}
+}
+</script>
+</body>
+</html>
