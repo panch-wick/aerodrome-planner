@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aerodrome planner</title>
-<meta name="claude:search" content="A calculator for aerodrome physical requirements under ICAO Annex 14. Enter the aerodrome reference code and runway type, pick the aircraft that mostly operates, and get the reference code, corrected runway length, runway width, shoulders, strip, RESA, holding positions, taxiway separation and approach surfaces. It draws a scaled plan of the runway, compares all approach types and checks an existing runway for compliance. Also called an airport design or Annex 14 requirements tool.">
+<meta name="claude:search" content="A calculator for aerodrome physical requirements under ICAO Annex 14. Enter the aerodrome reference code, runway type and the code of the aircraft that mostly operates, and get the reference code, corrected runway length, runway width, shoulders, strip, RESA, holding positions, taxiway separation and approach surfaces. It draws a scaled plan of the runway, compares all approach types and checks an existing runway for compliance. Also called an airport design or Annex 14 requirements tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,19 +70,16 @@ input:focus,select:focus,button:focus{outline:3px solid var(--red);outline-offse
     </fieldset>
     <fieldset>
      <legend>Aircraft that mostly operates</legend>
-     <label for="ac">Aircraft</label>
-     <select id="ac"></select>
      <div class="two">
-      <div><label for="arfl">Ref. field length (m)</label><input id="arfl" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div><label for="acn">Aircraft code number</label><select id="acn"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div>
+      <div><label for="acl">Aircraft code letter</label><select id="acl"><option>A</option><option>B</option><option>C</option><option>D</option><option selected>E</option><option>F</option></select></div>
+      <div><label for="arfl">Ref. field length (m)</label><input id="arfl" type="number" inputmode="decimal" min="0" step="1" placeholder="For runway length"></div>
       <div><label for="eng">Engines</label><select id="eng"><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></div>
      </div>
-     <p class="note" id="acnote"></p>
-     <details><summary class="note" style="cursor:pointer">More aircraft detail</summary>
-      <div class="two">
-       <div><label for="span">Wingspan (m)</label><input id="span" type="number" inputmode="decimal" min="0" step="0.01"></div>
-       <div><label for="omgws">Outer main gear span (m)</label><input id="omgws" type="number" inputmode="decimal" min="0" step="0.01"></div>
-      </div>
-      <p class="note">Gear span sets the runway width. Left empty, a typical value for the code letter is used.</p>
+     <p class="note">Enter the aircraft's reference field length to calculate the runway length.</p>
+     <details><summary class="note" style="cursor:pointer">Gear span (for exact runway width)</summary>
+      <label for="omgws">Outer main gear span (m)</label><input id="omgws" type="number" inputmode="decimal" min="0" step="0.01">
+      <p class="note">Left empty, a typical value for the code letter is used.</p>
      </details>
     </fieldset>
     <fieldset>
@@ -192,7 +189,7 @@ footer li{margin-bottom:6px}
   <ul>
    <li>Values from ICAO Annex 14, Volume I, 8th Edition (2018) incorporating Amendment 15. Later amendments (9th Edition 2022, Amendments 17 and 18) may change some figures; Amendment 18 revises strip widths for code number 3 non-instrument runways.</li>
    <li>Runway length uses the corrections of the Aerodrome Design Manual (Doc 9157), Part 1: +7% per 300 m elevation, +1% per °C of reference temperature above standard, +10% per 1% effective slope. It is a planning estimate; final length needs the aircraft's own performance data for the intended operations.</li>
-   <li>Aircraft presets are indicative planning figures. Replace them with values from the manufacturer's airport planning document before use.</li>
+   <li>Take the aircraft's reference field length and gear span from the manufacturer's airport planning document.</li>
    <li>National rules (CAA Sri Lanka standards, differences in AIP GEN 1.7) take precedence over ICAO values where they differ.</li>
    <li>For planning support only. Not a substitute for an aerodrome design study or regulatory approval.</li>
   </ul>
@@ -203,21 +200,7 @@ footer li{margin-bottom:6px}
 {
 const $=i=>document.getElementById(i);
 const TYPES=[["NI","Non-instrument"],["NPA","Non-precision"],["P1","Precision CAT I"],["P23","Precision CAT II/III"]];
-const AC=[
- ["None selected","",0,0,0,2],
- ["Cessna 172",500,11.0,2.7,1],
- ["Beechcraft King Air 350",1000,17.65,5.6,2],
- ["ATR 72-600",1333,27.05,4.1,2],
- ["De Havilland Dash 8-400",1425,28.42,8.8,2],
- ["Airbus A320neo",2100,35.8,8.95,2],
- ["Boeing 737-800",2300,35.79,7.0,2],
- ["Airbus A330-300",2500,60.3,12.6,2],
- ["Boeing 787-9",2900,60.12,11.0,2],
- ["Airbus A350-900",2600,64.75,12.9,2],
- ["Boeing 777-300ER",3200,64.8,12.9,2],
- ["Boeing 747-8",3100,68.4,12.7,4],
- ["Airbus A380-800",3000,79.75,14.3,4]
-];
+
 const T31={i:{A:[77.5,77.5,null,null],B:[82,82,152,null],C:[88,88,158,158],D:[null,null,166,166],E:[null,null,172.5,172.5],F:[null,null,180,180]},
  n:{A:[37.5,47.5,null,null],B:[42,52,87,null],C:[48,58,93,93],D:[null,null,101,101],E:[null,null,107.5,107.5],F:[null,null,115,115]}};
 const OLS={
@@ -237,7 +220,6 @@ const f1=n=>(Math.round(n*10)/10).toLocaleString("en-GB");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=i=>{const v=parseFloat($(i).value);return isNaN(v)?null:v};
 
-$("ac").innerHTML=AC.map((a,i)=>`<option value="${i}">${esc(a[0])}</option>`).join("");
 $("types").innerHTML=TYPES.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="false">${n}</button>`).join("");
 
 const TYP_G={A:4,B:5.5,C:8,D:12,E:12.5,F:14.3};
@@ -309,7 +291,7 @@ function olsKey(type,n){
  return n<=2?(type==="P23"?null:"P12"):"P34";
 }
 
-function read(){const L=$("cl").value;return{n:+$("cn").value,L,arfl:num("arfl")||0,span:num("span")||0,omgws:num("omgws")??TYP_G[L],gTyp:num("omgws")==null,eng:+$("eng").value,elev:num("elev")||0,tref:num("tref"),slope:num("slope")||0}}
+function read(){const L=$("cl").value;return{n:+$("cn").value,L,arfl:num("arfl")||0,an:+$("acn").value,al:$("acl").value,omgws:num("omgws")??TYP_G[L],gTyp:num("omgws")==null,eng:+$("eng").value,elev:num("elev")||0,tref:num("tref"),slope:num("slope")||0}}
 
 function drawPlan(r,len){
  const svg=$("plan"),W=svg.clientWidth||600,H=svg.clientHeight||300;
@@ -350,9 +332,9 @@ function render(){
  const warn=[];
  const r=calc(a,st.type),hasL=a.arfl>0,Lc=hasL?lengthCalc(a):null;
  warn.push(...r.warn);
- if(hasL){const an=codeNo(a.arfl);if(an>a.n)warn.push(`This aircraft's reference field length gives code number ${an}, higher than the aerodrome's ${a.n}.`)}
- if(a.span){const al=codeLet(a.span);if(al==="F+"||al>a.L)warn.push(`This aircraft's wingspan gives code letter ${al==="F+"?"beyond F":al}, higher than the aerodrome's ${a.L}. An aerodrome compatibility study (PANS-Aerodromes, Doc 9981) is needed.`)}
- if(a.gTyp)warn.push(`Runway width uses a typical gear span for code letter ${a.L} (${TYP_G[a.L]} m). Enter the aircraft's own value under More aircraft detail for an exact width.`);
+ if(a.an>a.n||a.al>a.L)warn.push(`The aircraft (code ${a.an}${a.al}) is larger than the aerodrome code ${a.n}${a.L}. An aerodrome compatibility study (PANS-Aerodromes, Doc 9981) is needed.`);
+ if(hasL&&codeNo(a.arfl)!==a.an)warn.push(`A reference field length of ${fmt(a.arfl)} m gives code number ${codeNo(a.arfl)}, not ${a.an}. Check the figure.`);
+ if(a.gTyp)warn.push(`Runway width uses a typical gear span for code letter ${a.L} (${TYP_G[a.L]} m). Enter the gear span for an exact width.`);
  if(hasL&&Lc.et>35)warn.push(`Elevation and temperature together add ${Math.round(Lc.et)}%. Above 35%, Doc 9157 asks for a specific performance study.`);
  $("kCode").textContent=r.code;
  $("kLen").textContent=hasL?fmt(Lc.L3):"–";
@@ -392,26 +374,18 @@ function render(){
   return`<tr><td>${n}</td><td class="v">${fmt(v)} m</td><td>${rq}</td><td class="res ${cls}">${res}</td></tr>`;
  }).join("")||`<tr><td colspan="4" class="note">No actual dimensions entered yet.</td></tr>`;
  drawPlan(r,hasL?Lc.L3:null);
- last={a,r,Lc,out,name:AC[+$("ac").value][0]};
+ last={a,r,Lc,out,name:`code ${a.an}${a.al} aircraft`};
  save();
 }
 
-function pick(){
- const a=AC[+$("ac").value];
- if(a[1]!==""){$("arfl").value=a[1];$("span").value=a[2];$("omgws").value=a[3];$("eng").value=a[5]>=4?"4":String(a[5]>2?3:2)}
- else{$("arfl").value="";$("span").value="";$("omgws").value=""}
- $("acnote").textContent=a[1]===""?"Optional. Needed for runway length.":`Aircraft code ${codeNo(a[1])}${codeLet(a[2])}. Indicative planning figures; check the manufacturer's airport planning document.`;
- render();
-}
 
-const IDS=["cn","cl","ac","arfl","span","omgws","eng","elev","tref","slope","aLen","aWid","aStrip","aStripL","aResa","aResaW"];
-function save(){try{localStorage.setItem("aerodrome-planner-2",JSON.stringify({t:st.type,v:IDS.map(i=>$(i).value)}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem("aerodrome-planner-2")||"null");if(d){st.type=d.t||st.type;IDS.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});return true}}catch(e){}return false}
+const IDS=["cn","cl","acn","acl","arfl","omgws","eng","elev","tref","slope","aLen","aWid","aStrip","aStripL","aResa","aResaW"];
+function save(){try{localStorage.setItem("aerodrome-planner-3",JSON.stringify({t:st.type,v:IDS.map(i=>$(i).value)}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("aerodrome-planner-3")||"null");if(d){st.type=d.t||st.type;IDS.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});return true}}catch(e){}return false}
 
-$("ac").addEventListener("change",pick);
 $("types").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.type=b.dataset.t;render()}});
-document.addEventListener("input",e=>{if(e.target.id==="ac")return;if(["arfl","span","omgws"].includes(e.target.id)&&$("ac").value!=="0"){$("acnote").textContent="Edited aircraft figures."}render()});
-$("eng").addEventListener("change",render);$("cn").addEventListener("change",render);$("cl").addEventListener("change",render);
+document.addEventListener("input",render);document.addEventListener("change",e=>{if(e.target.tagName==="SELECT")render()});
+
 $("copy").addEventListener("click",async()=>{
  if(!last)return;const{a,r,Lc,out,name}=last;
  const t=[`Aerodrome planner — aerodrome reference code ${r.code}, ${TYPES.find(x=>x[0]===st.type)[1]} runway`,Lc?`Runway length (planning) for ${name}: ${fmt(Lc.L3)} m (ARFL ${fmt(a.arfl)} m; elev ${a.elev} m; ref temp ${a.tref} °C; slope ${a.slope}%)`:"Runway length: no aircraft selected",...r.rows.map(x=>`${x[0]}: ${x[1]} [${x[2]==="S"?"Standard":"Recommendation"}, Annex 14 ${x[3]}]`),...(out.length?["","Compliance check:",...out]:[]),"","Source: ICAO Annex 14 Vol I, 8th Ed. incl. Amdt 15; Doc 9157 Part 1. Planning support only."].join("\n");
@@ -419,7 +393,8 @@ $("copy").addEventListener("click",async()=>{
 });
 const ro=new ResizeObserver(()=>{if(last)drawPlan(last.r,last.Lc?last.Lc.L3:null)});ro.observe($("plan"));
 
-if(!load()){$("ac").value="7";pick()}else{const a0=AC[+$("ac").value];$("acnote").textContent=a0[1]===""?"Optional. Needed for runway length.":`Aircraft code ${codeNo(a0[1])}${codeLet(a0[2])}. Indicative planning figures.`;render()}
+if(!load()){$("arfl").value=2500}
+render()
 }
 </script>
 </body>
